@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Curve Drafter</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>Curve <span>Drafter</span></h1>
+  <button class="btn btn-ghost" id="merge-btn" onclick="openMerge()" disabled>Merge Curves</button>
+  <button class="btn btn-primary" onclick="openCreate()">+ New Curve</button>
+</header>
+
+<div id="board">
+  <svg id="board-svg" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+        <polygon points="0 0, 8 3, 0 6" fill="#5555bb"/>
+      </marker>
+    </defs>
+  </svg>
+  <div id="empty">
+    <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+      <circle cx="26" cy="26" r="24" stroke="#1e1e3a" stroke-width="1.5"/>
+      <path d="M 6 38 Q 13 20, 20 26 Q 27 32, 34 14 Q 41 -2, 46 10"
+            stroke="#2a2a50" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg>
+    <p>Create a curve to get started</p>
+  </div>
+</div>
+
+<!-- ── Create Curve Modal ──────────────────────────────────── -->
+<div class="overlay" id="create-ov">
+  <div class="modal">
+    <h2>New Curve</h2>
+    <div class="field">
+      <label>Name</label>
+      <input type="text" id="c-name" placeholder="e.g. Solar Generation" autocomplete="off">
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('draw')">Draw</button>
+      <button class="tab-btn" onclick="showTab('paste')">Paste Data</button>
+    </div>
+
+    <div class="pane active" id="pane-draw">
+      <div class="draw-row">
+        <div class="field">
+          <label>Min value</label>
+          <input type="number" id="c-min" value="0">
+        </div>
+        <div class="field">
+          <label>Max value</label>
+          <input type="number" id="c-max" value="100">
+        </div>
+      </div>
+      <canvas id="draw-canvas" height="150"></canvas>
+      <p class="draw-hint">Click and drag to draw &mdash; left edge = index 0, right = 99</p>
+      <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="clearDraw()">Clear</button>
+      <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="fillZero()">Fill with 0s</button>
+    </div>
+
+    <div class="pane" id="pane-paste">
+      <div class="field">
+        <label>Numbers — one per line, up to 100</label>
+        <textarea id="c-paste" rows="9" placeholder="42&#10;17.5&#10;-3.2&#10;..."></textarea>
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeOv('create-ov')">Cancel</button>
+      <button class="btn btn-primary" onclick="createCurve()">Create Curve</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Merge Modal ─────────────────────────────────────────── -->
+<div class="overlay" id="merge-ov">
+  <div class="modal">
+    <h2>Merge Curves</h2>
+    <div class="field">
+      <label>Name for result</label>
+      <input type="text" id="m-name" placeholder="e.g. Net Energy" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Source curves &mdash; <span style="color:var(--dim)">select ≥ 2; order matters for subtract</span></label>
+      <div class="curve-list" id="m-list"></div>
+    </div>
+    <div class="field">
+      <label>Operation</label>
+      <div class="op-grid" id="op-grid">
+        <button class="op-btn active" data-op="add">Add ( + )</button>
+        <button class="op-btn" data-op="subtract">Subtract ( − )</button>
+        <button class="op-btn" data-op="average">Average</button>
+        <button class="op-btn" data-op="multiply">Multiply ( × )</button>
+        <button class="op-btn" data-op="min">Min</button>
+        <button class="op-btn" data-op="max">Max</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeOv('merge-ov')">Cancel</button>
+      <button class="btn btn-primary" onclick="doMerge()">Create Merged Curve</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
